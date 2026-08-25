@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منصة أستاذة داليا صالح - دراسات اجتماعية</title>
+  
+  <!-- مكتبة EmailJS لإرسال البريد الإلكتروني -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <script type="text/javascript">
+     (function(){
+        emailjs.init("qQWeBD7hsSPpCB4gt"); 
+     })();
+  </script>
+
+  <style>
+    :root {
+      --primary: #8b5cf6;
+      --primary-dark: #6d28d9;
+      --gold: #d97706;
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --text: #f8fafc;
+      --modal-bg: rgba(0, 0, 0, 0.8);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); min-height: 100vh; }
+
+    .view { display: none; padding: 20px; }
+    .view.active { display: block; }
+
+    .auth-card {
+      max-width: 400px; margin: 60px auto; background: var(--card-bg);
+      padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      text-align: center; border: 1px solid #334155;
+    }
+    .auth-card h2 { margin-bottom: 20px; color: var(--gold); }
+    .input-group { margin-bottom: 15px; text-align: right; }
+    .input-group label { display: block; margin-bottom: 5px; font-size: 0.9rem; }
+    .input-group input {
+      width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #475569;
+      background: #0f172a; color: #fff; font-size: 1rem;
+    }
+    .btn {
+      width: 100%; padding: 12px; background: var(--primary); color: white;
+      border: none; border-radius: 6px; cursor: pointer; font-weight: bold;
+      transition: 0.3s; margin-top: 10px;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-gold { background: var(--gold); }
+    .btn-gold:hover { background: #b45309; }
+    .link-btn { background: none; border: none; color: #93c5fd; cursor: pointer; margin-top: 15px; font-size: 0.9rem; }
+
+    header {
+      background: var(--card-bg); padding: 15px 30px; display: flex;
+      justify-content: space-between; align-items: center; border-bottom: 2px solid var(--gold);
+      flex-wrap: wrap; gap: 10px;
+    }
+    .user-profile-summary { display: flex; align-items: center; gap: 10px; }
+    .profile-img-sm { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); background: #334155; }
+
+    .hero { text-align: center; margin: 40px 0; }
+    .teacher-img { width: 320px; max-width: 90%; height: auto; border-radius: 20px; border: 4px solid var(--gold); box-shadow: 0 0 20px rgba(217, 119, 6, 0.3); background: #334155; }
+
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px; margin-top: 30px; max-width: 1200px; margin-left: auto; margin-right: auto;
+    }
+    .grade-card {
+      background: var(--card-bg); border-radius: 12px; padding: 25px;
+      text-align: center; border: 1px solid #334155; transition: 0.3s;
+    }
+    .grade-card:hover { transform: translateY(-5px); border-color: var(--gold); }
+
+    .chat-container, .admin-container {
+      max-width: 800px; margin: 20px auto; background: var(--card-bg);
+      border-radius: 12px; border: 1px solid #334155; display: flex; flex-direction: column; height: 75vh;
+    }
+    .chat-header {
+      padding: 15px 20px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center;
+    }
+    .chat-messages {
+      flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px;
+    }
+    .chat-message {
+      background: #0f172a; padding: 12px 15px; border-radius: 8px; border: 1px solid #334155; max-width: 75%; position: relative;
+    }
+    .chat-message.mine { background: #312e81; align-self: flex-start; }
+    .msg-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 10px; }
+    .msg-user { font-weight: bold; color: var(--gold); font-size: 0.85rem; }
+    .delete-msg-btn { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.9rem; padding: 0 4px; }
+    
+    .chat-input-area {
+      padding: 15px; border-top: 1px solid #334155; display: flex; gap: 10px;
+    }
+    .chat-input-area input {
+      flex: 1; padding: 12px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #fff;
+    }
+
+    .admin-container { height: auto; padding: 20px; max-height: 80vh; overflow-y: auto; }
+    .admin-msg-item {
+      background: #0f172a; padding: 15px; border-radius: 8px; margin-bottom: 10px;
+      border-left: 4px solid var(--gold); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+
+    .modal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: var(--modal-bg); justify-content: center; align-items: center; z-index: 1000;
+    }
+    .modal-content {
+      background: var(--card-bg); padding: 25px; border-radius: 12px; width: 90%;
+      max-width: 450px; position: relative; max-height: 90vh; overflow-y: auto;
+    }
+    .close-modal { position: absolute; top: 10px; left: 15px; font-size: 1.5rem; cursor: pointer; color: #94a3b8; }
+    
+    .account-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px; background: #0f172a; margin-bottom: 8px; border-radius: 6px; cursor: pointer;
+    }
+    .badge { background: var(--gold); color: black; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. تسجيل الدخول -->
+  <div id="login-view" class="view active">
+    <div class="auth-card">
+      <h2>تسجيل الدخول</h2>
+      <div class="input-group">
+        <label>اسم المستخدم</label>
+        <input type="text" id="login-username">
+      </div>
+      <div class="input-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="login-password">
+      </div>
+      <button class="btn" onclick="handleLogin()">دخول</button>
+      <br>
+      <button class="link-btn" onclick="switchView('register-view')">لو معندكش حساب اضغط هنا</button>
+      <br>
+      <button class="link-btn" onclick="openResetModal()">لو نسيت الباسورد اضغط هنا</button>
+    </div>
+  </div>
+
+  <!-- 2. إنشاء حساب -->
+  <div id="register-view" class="view">
+    <div class="auth-card">
+      <h2>إنشاء حساب جديد</h2>
+      <div class="input-group">
+        <label>اسم المستخدم</label>
+        <input type="text" id="reg-username">
+      </div>
+      <div class="input-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="reg-email" required>
+      </div>
+      <div class="input-group">
+        <label>رقم الهاتف</label>
+        <input type="text" id="reg-phone">
+      </div>
+      <div class="input-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="reg-password">
+      </div>
+      <button class="btn btn-gold" onclick="handleRegister()">إنشاء حساب</button>
+      <br>
+      <button class="link-btn" onclick="switchView('login-view')">لو عندك حساب اضغط هنا</button>
+    </div>
+  </div>
+
+  <!-- 3. الصفحة الرئيسية -->
+  <div id="home-view" class="view">
+    <header>
+      <div class="user-profile-summary">
+        <img id="nav-avatar" src="" class="profile-img-sm" alt="profile" onerror="this.src='https://via.placeholder.com/40'">
+        <span id="nav-username"></span>
+        <span id="admin-badge" class="badge" style="display:none;">أدمن</span>
+      </div>
+      <div>
+        <button id="admin-messages-btn" class="btn btn-gold" style="width: auto; padding: 8px 12px; display: none; background: #dc2626;" onclick="openAdminMessagesView()">طلبات الحجز (الأدمن)</button>
+        <button class="btn btn-gold" style="width: auto; padding: 8px 12px;" onclick="openStudentNotifications()">إشعارات وحالي</button>
+        <button class="btn btn-gold" style="width: auto; padding: 8px 12px;" onclick="openChatView()">الدردشة العامة</button>
+        <button class="btn" style="width: auto; padding: 8px 12px;" onclick="openProfileModal()">بيانات المستخدم</button>
+        <button class="btn btn-gold" style="width: auto; padding: 8px 12px;" onclick="switchView('booking-view')">الحجز</button>
+        <button class="btn" style="width: auto; padding: 8px 12px; background: #25d366; color: white;" onclick="openWhatsApp()">واتساب</button>
+        <button class="btn" style="width: auto; padding: 8px 12px; background: #ef4444;" onclick="handleLogout()">خروج</button>
+      </div>
+    </header>
+
+    <div class="hero">
+      <img src="teacher.jpeg" alt="ملكة الدراسات الاجتماعية أستاذة داليا صالح" class="teacher-img" onerror="this.src='https://via.placeholder.com/300x300?text=Dalia+Saleh'">
+      <h1 style="margin-top: 20px; color: var(--gold);">ملكة الدراسات الاجتماعية - أستاذة داليا صالح</h1>
+      <p style="margin-top: 10px; color: #94a3b8;">أهلاً بكم في المنصة الرسمية لحجز الدروس أونلاين</p>
+    </div>
+  </div>
+
+  <!-- 4. الحجز -->
+  <div id="booking-view" class="view">
+    <header>
+      <h2>صفحة حجز الدروس</h2>
+      <button class="btn" style="width: auto; padding: 8px 15px;" onclick="switchView('home-view')">الرئيسية</button>
+    </header>
+    <div class="cards-grid" id="grades-container"></div>
+  </div>
+
+  <!-- 5. الدردشة العامة -->
+  <div id="chat-view" class="view">
+    <header>
+      <h2>غرفة الدردشة العامة</h2>
+      <button class="btn" style="width: auto; padding: 8px 15px;" onclick="switchView('home-view')">الرئيسية</button>
+    </header>
+    
+    <div class="chat-container" style="height: 75vh;">
+      <div class="chat-header"><span>مرحباً بك في الدردشة العامة</span></div>
+      <div class="chat-messages" id="chat-messages-box"></div>
+      <div class="chat-input-area">
+        <input type="text" id="chat-input" placeholder="اكتب رسالتك هنا..." onkeypress="handleChatKeyPress(event)">
+        <button class="btn btn-gold" style="width: auto; margin-top:0; padding: 0 20px;" onclick="sendChatMessage()">إرسال</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. صندوق طلبات الأدمن (موافق / رفض) -->
+  <div id="admin-messages-view" class="view">
+    <header>
+      <h2>طلبات الحجز الواردة من الطلاب</h2>
+      <button class="btn" style="width: auto; padding: 8px 15px;" onclick="switchView('home-view')">الرئيسية</button>
+    </header>
+    
+    <div class="admin-container">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h3>الطلبات بانتظار القرار</h3>
+        <button class="btn" style="width: auto; padding: 6px 12px; background: #ef4444;" onclick="clearAdminMessages()">مسح القائمة</button>
+      </div>
+      <div id="admin-messages-list"></div>
+    </div>
+  </div>
+
+  <!-- 7. إشعارات الطالب الشخصية -->
+  <div id="student-notifications-view" class="view">
+    <header>
+      <h2>حالة طلباتك وإشعاراتك الشخصية</h2>
+      <button class="btn" style="width: auto; padding: 8px 15px;" onclick="switchView('home-view')">الرئيسية</button>
+    </header>
+    <div class="admin-container">
+      <h3>الردود والرسائل الخاصة بك</h3>
+      <br>
+      <div id="student-notifications-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal: بيانات المستخدم مع زر اختيار صورة من الجهاز -->
+  <div id="profile-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeModal('profile-modal')">&times;</span>
+      <h3>تعديل بيانات الحساب</h3>
+      <br>
+      <div class="input-group" style="text-align: center;">
+        <img id="modal-preview-avatar" src="" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); margin-bottom: 10px;" alt="صورة البروفايل">
+        <br>
+        <input type="file" id="device-image-input" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+        <button class="btn btn-gold" style="width: auto; padding: 8px 15px; margin-top: 0;" onclick="document.getElementById('device-image-input').click()">تغير الصورة من الجهاز</button>
+      </div>
+      <div class="input-group">
+        <label>تغيير الاسم</label>
+        <input type="text" id="edit-name">
+      </div>
+      <div class="input-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="edit-email">
+      </div>
+      <div class="input-group">
+        <label>الرقم</label>
+        <input type="text" id="edit-phone">
+      </div>
+      <div class="input-group">
+        <label>كلمة المرور الجديدة</label>
+        <input type="password" id="edit-pass">
+      </div>
+      <div class="input-group">
+        <label>تأكيد كلمة المرور</label>
+        <input type="password" id="edit-confirm-pass">
+      </div>
+      <button class="btn" onclick="saveProfileChanges()">حفظ التغيرات</button>
+      <button class="btn btn-gold" onclick="openAccountsSwitcher()">تبديل الحسابات</button>
+    </div>
+  </div>
+
+  <!-- Modal: تبديل الحسابات -->
+  <div id="accounts-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeModal('accounts-modal')">&times;</span>
+      <h3>الحسابات المسجلة</h3>
+      <br>
+      <div id="accounts-list"></div>
+      <br>
+      <button class="btn" onclick="closeModal('accounts-modal'); switchView('register-view');">إضافة حساب جديد</button>
+    </div>
+  </div>
+
+  <!-- Modal: استعادة كلمة المرور -->
+  <div id="reset-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeModal('reset-modal')">&times;</span>
+      <h3>استعادة كلمة المرور</h3>
+      <br>
+      <div id="reset-step-1">
+        <div class="input-group">
+          <label>اكتب البريد الإلكتروني بتاعك</label>
+          <input type="email" id="reset-email-input">
+        </div>
+        <button class="btn" onclick="sendResetCode()">ارسال الرسالة للبريد</button>
+      </div>
+
+      <div id="reset-step-2" style="display: none;">
+        <p style="font-size:0.85rem; color:#a7f3d0; margin-bottom:10px;">تم إرسال الرمز للبريد الإلكتروني الخاص بك</p>
+        <div class="input-group">
+          <label>أدخل الرمز وصلك في الرسالة</label>
+          <input type="text" id="reset-code-input">
+        </div>
+        <div class="input-group">
+          <label>كلمة المرور الجديدة</label>
+          <input type="password" id="reset-new-pass">
+        </div>
+        <button class="btn btn-gold" onclick="confirmResetPassword()">تغيير كلمة المرور</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let users = JSON.parse(localStorage.getItem('app_users')) || [];
+    let currentUsername = localStorage.getItem('app_current_user') || null;
+    let chatMessages = JSON.parse(localStorage.getItem('app_chat_messages')) || [];
+    let adminBookings = JSON.parse(localStorage.getItem('app_admin_bookings')) || []; // طلبات الحجز الخاصة بالأدمن
+    let studentNotifications = JSON.parse(localStorage.getItem('app_student_notifications')) || {}; // رسائل وحالة كل طالب
+
+    let tempUploadedAvatar = ""; // لتخزين الصورة المؤقتة المرفوعة من الجهاز
+
+    const grades = [
+      "الصف الرابع الابتدائي", "الصف الخامس الابتدائي", "الصف السادس الابتدائي",
+      "الصف الأول الإعدادي", "الصف الثاني الإعدادي", "الصف الثالث الإعدادي",
+      "الصف الأول الثانوي", "الصف الثاني الثانوي"
+    ];
+
+    window.onload = function() {
+      renderGradeCards();
+      if (currentUsername && users.some(u => u.username === currentUsername)) {
+        showHome();
+      } else {
+        switchView('login-view');
+      }
+    };
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).style.display = 'none';
+    }
+
+    function openWhatsApp() {
+      const phoneNumber = "201003723228";
+      const nameToSend = currentUsername ? currentUsername : "زائر";
+      const userText = encodeURIComponent(`مرحباً أستاذة داليا، أنا الطالب/ة ${nameToSend} أريد الاستفسار عن الدروس.`);
+      window.open(`https://wa.me/${phoneNumber}?text=${userText}`, '_blank');
+    }
+
+    function handleRegister() {
+      const username = document.getElementById('reg-username').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const password = document.getElementById('reg-password').value;
+
+      if (!username || !email || !password) {
+        alert("برجاء ملء كافة البيانات المطلوبة");
+        return;
+      }
+
+      if (users.some(u => u.username === username)) {
+        alert("اسم المستخدم موجود بالفعل");
+        return;
+      }
+
+      const isFirstUser = users.length === 0;
+      const newUser = {
+        username, email, phone, password,
+        avatar: '',
+        isAdmin: isFirstUser
+      };
+
+      users.push(newUser);
+      localStorage.setItem('app_users', JSON.stringify(users));
+      currentUsername = username;
+      localStorage.setItem('app_current_user', currentUsername);
+
+      alert(isFirstUser ? "تم إنشاء الحساب وأنت الأدمن الرئيسي للموقع" : "تم إنشاء الحساب بنجاح");
+      showHome();
+    }
+
+    function handleLogin() {
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      const user = users.find(u => u.username === username && u.password === password);
+
+      if (user) {
+        currentUsername = user.username;
+        localStorage.setItem('app_current_user', currentUsername);
+        showHome();
+      } else {
+        alert("اسم المستخدم أو كلمة المرور غير صحيحة");
+      }
+    }
+
+    function handleLogout() {
+      currentUsername = null;
+      localStorage.removeItem('app_current_user');
+      switchView('login-view');
+    }
+
+    function showHome() {
+      const user = users.find(u => u.username === currentUsername);
+      if (!user) return switchView('login-view');
+
+      document.getElementById('nav-username').innerText = user.username;
+      document.getElementById('nav-avatar').src = user.avatar || 'https://via.placeholder.com/40';
+      document.getElementById('admin-badge').style.display = user.isAdmin ? 'inline-block' : 'none';
+      document.getElementById('admin-messages-btn').style.display = user.isAdmin ? 'inline-block' : 'none';
+
+      switchView('home-view');
+    }
+
+    // رفع الصورة من جهاز المستخدم وتكوينها كـ Base64
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          tempUploadedAvatar = e.target.result;
+          document.getElementById('modal-preview-avatar').src = tempUploadedAvatar;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    // الحجز وإرسال طلب خاص يظهر للأدمن فيه موافق ورفض
+    renderGradeCards = function() {
+      const container = document.getElementById('grades-container');
+      container.innerHTML = '';
+
+      grades.forEach(grade => {
+        const card = document.createElement('div');
+        card.className = 'grade-card';
+        card.innerHTML = `
+          <h3>${grade}</h3>
+          <p style="margin: 15px 0; color: #94a3b8;">مادة الدراسات الاجتماعية</p>
+          <button class="btn btn-gold" onclick="bookGrade('${grade}')">حجز الآن</button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function bookGrade(gradeName) {
+      const bookingItem = {
+        id: Date.now().toString(),
+        studentName: currentUsername,
+        grade: gradeName,
+        time: new Date().toLocaleString(),
+        status: 'pending' // بانتظار القرار
+      };
+
+      adminBookings.unshift(bookingItem);
+      localStorage.setItem('app_admin_bookings', JSON.stringify(adminBookings));
+      
+      alert(`تم إرسال طلب حجز (${gradeName}) للأدمن بنجاح! تابع حالة الطلب من زر (إشعارات وحالي).`);
+    }
+
+    // فتح لوحة الأدمن للتحكم بالموافقة والرفض
+    function openAdminMessagesView() {
+      const user = users.find(u => u.username === currentUsername);
+      if (!user || !user.isAdmin) {
+        alert("هذه الصفحة مخصصة للأدمن فقط!");
+        return;
+      }
+      switchView('admin-messages-view');
+      renderAdminBookingsList();
+    }
+
+    function renderAdminBookingsList() {
+      const listContainer = document.getElementById('admin-messages-list');
+      listContainer.innerHTML = '';
+
+      if (adminBookings.length === 0) {
+        listContainer.innerHTML = '<p style="text-align:center; color:#64748b;">لا توجد طلبات حجز حالياً.</p>';
+        return;
+      }
+
+      adminBookings.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'admin-msg-item';
+        div.innerHTML = `
+          <div>
+            <p style="font-weight: bold; color: var(--gold);">${item.studentName}</p>
+            <p style="font-size: 0.95rem;">طلب حجز: ${item.grade}</p>
+            <span style="font-size: 0.75rem; color: #94a3b8;">${item.time}</span>
+          </div>
+          <div>
+            <button class="btn" style="width: auto; padding: 6px 12px; background: #10b981; margin-top:0;" onclick="responseBooking('${item.id}', 'approved')">موافق ✅</button>
+            <button class="btn" style="width: auto; padding: 6px 12px; background: #ef4444; margin-top:0;" onclick="responseBooking('${item.id}', 'rejected')">رفض ❌</button>
+          </div>
+        `;
+        listContainer.appendChild(div);
+      });
+    }
+
+    // اتخاذ قرار (موافق أو رفض) وإرسال الرسالة للطالب حصرياً
+    function responseBooking(bookingId, decision) {
+      const booking = adminBookings.find(b => b.id === bookingId);
+      if (!booking) return;
+
+      booking.status = decision;
+      localStorage.setItem('app_admin_bookings', JSON.stringify(adminBookings));
+
+      // تسجيل الإشعار في صندوق الطالب المحدد
+      if (!studentNotifications[booking.studentName]) {
+        studentNotifications[booking.studentName] = [];
+      }
+
+      const statusText = decision === 'approved' ? 'تمت الموافقة على طلب حجزك بنجاح! 🎉' : 'نعتذر، تم رفض طلب حجزك حالياً ❌';
+      studentNotifications[booking.studentName].unshift({
+        text: `بخصوص طلب حجزك (${booking.grade}): ${statusText}`,
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem('app_student_notifications', JSON.stringify(studentNotifications));
+
+      alert("تم الرد على الطلب وإرسال الإشعار للطالب بنجاح!");
+      renderAdminBookingsList();
+    }
+
+    function clearAdminMessages() {
+      if (confirm("هل تريد مسح سجل الطلبات؟")) {
+        adminBookings = [];
+        localStorage.removeItem('app_admin_bookings');
+        renderAdminBookingsList();
+      }
+    }
+
+    // فتح صندوق رسائل وإشعارات الطالب الخاصة بيه
+    function openStudentNotifications() {
+      switchView('student-notifications-view');
+      const container = document.getElementById('student-notifications-list');
+      container.innerHTML = '';
+
+      const myNotes = studentNotifications[currentUsername] || [];
+      if (myNotes.length === 0) {
+        container.innerHTML = '<p style="text-align:center; color:#64748b;">لا توجد إشعارات أو ردود جديدة خاصة بك حتى الآن.</p>';
+        return;
+      }
+
+      myNotes.forEach(note => {
+        const item = document.createElement('div');
+        item.className = 'admin-msg-item';
+        item.innerHTML = `
+          <div>
+            <p style="font-size: 0.95rem; margin-bottom: 4px;">${note.text}</p>
+            <span style="font-size: 0.75rem; color: #94a3b8;">${note.time}</span>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // الدردشة العامة
+    function openChatView() {
+      switchView('chat-view');
+      renderChatMessages();
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const newMessage = {
+        id: Date.now().toString(),
+        user: currentUsername,
+        text: text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+
+      chatMessages.push(newMessage);
+      localStorage.setItem('app_chat_messages', JSON.stringify(chatMessages));
+      input.value = '';
+      renderChatMessages();
+    }
+
+    function handleChatKeyPress(event) {
+      if (event.key === 'Enter') sendChatMessage();
+    }
+
+    function deleteChatMessage(msgId) {
+      chatMessages = chatMessages.filter(msg => msg.id !== msgId);
+      localStorage.setItem('app_chat_messages', JSON.stringify(chatMessages));
+      renderChatMessages();
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chat-messages-box');
+      box.innerHTML = '';
+
+      if (chatMessages.length === 0) {
+        box.innerHTML = '<p style="text-align:center; color:#64748b;">لا توجد رسائل بعد!</p>';
+        return;
+      }
+
+      chatMessages.forEach(msg => {
+        const currentUserObj = users.find(u => u.username === currentUsername);
+        const isAdmin = currentUserObj && currentUserObj.isAdmin;
+        const canDelete = (msg.user === currentUsername) || isAdmin;
+
+        const div = document.createElement('div');
+        div.className = `chat-message ${msg.user === currentUsername ? 'mine' : ''}`;
+        div.innerHTML = `
+          <div class="msg-header">
+            <span class="msg-user">${msg.user} <span style="font-size:0.75rem; color:#94a3b8;">(${msg.time})</span></span>
+            ${canDelete ? `<button class="delete-msg-btn" onclick="deleteChatMessage('${msg.id}')">🗑️ مسح</button>` : ''}
+          </div>
+          <div>${msg.text}</div>
+        `;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // البروفايل وتعديل البيانات وحفظ الصورة الجديدة
+    function openProfileModal() {
+      const user = users.find(u => u.username === currentUsername);
+      document.getElementById('edit-name').value = user.username;
+      document.getElementById('edit-email').value = user.email || '';
+      document.getElementById('edit-phone').value = user.phone || '';
+      document.getElementById('edit-pass').value = '';
+      document.getElementById('edit-confirm-pass').value = '';
+      
+      tempUploadedAvatar = user.avatar || '';
+      document.getElementById('modal-preview-avatar').src = tempUploadedAvatar || 'https://via.placeholder.com/80';
+
+      document.getElementById('profile-modal').style.display = 'flex';
+    }
+
+    function saveProfileChanges() {
+      const userIndex = users.findIndex(u => u.username === currentUsername);
+      const newPass = document.getElementById('edit-pass').value;
+      const confirmPass = document.getElementById('edit-confirm-pass').value;
+
+      if (newPass && newPass !== confirmPass) {
+        alert("كلمة المرور غير متطابقة");
+        return;
+      }
+
+      users[userIndex].username = document.getElementById('edit-name').value;
+      users[userIndex].email = document.getElementById('edit-email').value;
+      users[userIndex].phone = document.getElementById('edit-phone').value;
+      users[userIndex].avatar = tempUploadedAvatar; // حفظ الصورة الجديدة من الجهاز
+
+      if (newPass) users[userIndex].password = newPass;
+
+      currentUsername = users[userIndex].username;
+      localStorage.setItem('app_current_user', currentUsername);
+      localStorage.setItem('app_users', JSON.stringify(users));
+
+      closeModal('profile-modal');
+      showHome();
+    }
+
+    function openAccountsSwitcher() {
+      closeModal('profile-modal');
+      const listContainer = document.getElementById('accounts-list');
+      listContainer.innerHTML = '';
+
+      users.forEach(u => {
+        const item = document.createElement('div');
+        item.className = 'account-item';
+        item.innerHTML = `<span>${u.username} ${u.isAdmin ? '(أدمن)' : ''}</span> ${u.username === currentUsername ? '<b>(الحالي)</b>' : ''}`;
+        item.onclick = () => {
+          currentUsername = u.username;
+          localStorage.setItem('app_current_user', currentUsername);
+          closeModal('accounts-modal');
+          showHome();
+        };
+        listContainer.appendChild(item);
+      });
+
+      document.getElementById('accounts-modal').style.display = 'flex';
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-step-1').style.display = 'block';
+      document.getElementById('reset-step-2').style.display = 'none';
+      document.getElementById('reset-modal').style.display = 'flex';
+    }
+
+    function sendResetCode() {
+      const email = document.getElementById('reset-email-input').value;
+      const user = users.find(u => u.email === email);
+      if (!user) { alert("البريد غير مسجل"); return; }
+
+      const generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+      localStorage.setItem('temp_reset_code', generatedCode);
+
+      emailjs.send('service_ubabk5v', 'template_y97zqwf', {
+        to_email: email,
+        to_name: user.username,
+        pass_code: generatedCode,
+        from_name: "منصة أستاذة داليا صالح"
+      }).then(() => {
+         alert("تم إرسال الرمز لبريدك الإلكتروني!");
+         document.getElementById('reset-step-1').style.display = 'none';
+         document.getElementById('reset-step-2').style.display = 'block';
+      }, (err) => {
+         alert("خطأ في الإرسال: " + JSON.stringify(err));
+      });
+    }
+
+    function confirmResetPassword() {
+      const code = document.getElementById('reset-code-input').value;
+      const newPass = document.getElementById('reset-new-pass').value;
+      const email = document.getElementById('reset-email-input').value;
+      if (code !== localStorage.getItem('temp_reset_code')) { alert("الرمز غير صحيح"); return; }
+
+      const userIndex = users.findIndex(u => u.email === email);
+      users[userIndex].password = newPass;
+      localStorage.setItem('app_users', JSON.stringify(users));
+      localStorage.removeItem('temp_reset_code');
+
+      alert("تم تغيير كلمة المرور بنجاح");
+      closeModal('reset-modal');
+      switchView('login-view');
+    }
+  </script>
+</body>
+</html>
